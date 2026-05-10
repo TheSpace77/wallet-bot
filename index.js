@@ -43,7 +43,7 @@ client.on("messageCreate", async (message) => {
         message.reply(`💰 Ton solde est de ${wallets[userId]}€`);
     }
 
-    // !addmoney
+// !addmoney
 if (message.content.startsWith("!addmoney")) {
 
     // Vérifie si admin
@@ -55,7 +55,7 @@ if (message.content.startsWith("!addmoney")) {
 
     const amount = parseFloat(args[1]);
 
-    if (isNaN(amount)) {
+    if (isNaN(amount) || amount <= 0) {
         return message.reply("❌ Montant invalide");
     }
 
@@ -76,6 +76,45 @@ if (message.content.startsWith("!addmoney")) {
     saveWallets(wallets);
 
     message.reply(`✅ ${amount}€ ajoutés au wallet de ${mentionedUser.username}`);
+}
+
+// !removemoney
+if (message.content.startsWith("!removemoney")) {
+
+    // Vérifie si admin
+    if (!message.member.permissions.has("Administrator")) {
+        return message.reply("❌ Tu n'as pas la permission.");
+    }
+
+    const args = message.content.split(" ");
+
+    const amount = parseFloat(args[1]);
+
+    if (isNaN(amount) || amount <= 0) {
+        return message.reply("❌ Montant invalide");
+    }
+
+    const mentionedUser = message.mentions.users.first();
+
+    if (!mentionedUser) {
+        return message.reply("❌ Mentionne un utilisateur.");
+    }
+
+    const userId = mentionedUser.id;
+
+    if (!wallets[userId]) {
+        wallets[userId] = 0;
+    }
+
+    if (wallets[userId] < amount) {
+        return message.reply("❌ Cet utilisateur n'a pas assez d'argent.");
+    }
+
+    wallets[userId] -= amount;
+
+    saveWallets(wallets);
+
+    message.reply(`✅ ${amount}€ retirés du wallet de ${mentionedUser.username}`);
 }
 // !wallets
 if (message.content === "!wallets") {
