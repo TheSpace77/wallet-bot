@@ -77,7 +77,35 @@ if (message.content.startsWith("!addmoney")) {
 
     message.reply(`✅ ${amount}€ ajoutés au wallet de ${mentionedUser.username}`);
 }
+// !wallets
+if (message.content === "!wallets") {
 
+    // Vérifie si admin
+    if (!message.member.permissions.has("Administrator")) {
+        return message.reply("❌ Tu n'as pas la permission.");
+    }
+
+    if (Object.keys(wallets).length === 0) {
+        return message.reply("❌ Aucun wallet trouvé.");
+    }
+
+    let walletList = "💰 Liste des wallets :\n\n";
+
+    for (const userId in wallets) {
+
+        let user;
+
+        try {
+            user = await client.users.fetch(userId);
+        } catch {
+            user = { username: "Utilisateur inconnu" };
+        }
+
+        walletList += `👤 ${user.username} : ${wallets[userId]}€\n`;
+    }
+
+    message.reply(walletList);
+}
 });
 
 client.login(process.env.TOKEN);
